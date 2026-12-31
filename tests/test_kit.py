@@ -85,8 +85,18 @@ Sitemap: https://example.com/sitemap.xml
         llms_eval = audit_crawlers.evaluate_llms_txt(html_404)
         self.assertFalse(llms_eval.present)
 
+    def test_normalize_strips_utf8_bom(self) -> None:
+        self.assertEqual(audit_crawlers.normalize_base_url("\ufeffstripe.com"), "https://stripe.com")
+
 
 class TestBatchAudit(unittest.TestCase):
+    def test_txt_list_strips_utf8_bom(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            txt_path = Path(tmp) / "domains.txt"
+            txt_path.write_bytes(b"\xef\xbb\xbfstripe.com\r\nlinear.app\r\n")
+            prospects, _ = batch_audit.load_prospects(txt_path)
+            self.assertEqual([p["domain"] for p in prospects], ["stripe.com", "linear.app"])
+
     def test_csv_batch_ranking_and_hook_generation(self) -> None:
         prospects, cols = batch_audit.load_prospects(ROOT / "examples" / "prospects.example.csv")
         self.assertEqual(len(prospects), 3)

@@ -59,19 +59,19 @@ def load_prospects(input_path: Path) -> Tuple[List[Dict[str, str]], List[str]]:
                 )
             rows: List[Dict[str, str]] = []
             for raw in reader:
-                target = (raw.get(domain_col) or "").strip()
+                target = (raw.get(domain_col) or "").lstrip("\ufeff").strip()
                 if not target:
                     continue
-                cleaned = {k: (v or "").strip() for k, v in raw.items() if k is not None}
+                cleaned = {k: (v or "").lstrip("\ufeff").strip() for k, v in raw.items() if k is not None}
                 cleaned["_target_domain"] = target
                 rows.append(cleaned)
             original_cols = [c for c in reader.fieldnames if c is not None]
             return rows, original_cols
 
-    # Plain text list (one domain/URL per line)
+    # Plain text list (one domain/URL per line); utf-8-sig strips Windows PowerShell UTF-8 BOM
     rows = []
-    for line in input_path.read_text(encoding="utf-8").splitlines():
-        item = line.strip()
+    for line in input_path.read_text(encoding="utf-8-sig").splitlines():
+        item = line.lstrip("\ufeff").strip()
         if not item or item.startswith("#"):
             continue
         rows.append({"domain": item, "_target_domain": item})

@@ -93,7 +93,7 @@ class SitemapEvaluation:
 
 
 def normalize_base_url(domain_or_url: str) -> str:
-    raw = domain_or_url.strip()
+    raw = domain_or_url.lstrip("\ufeff").strip()
     if not raw.startswith(("http://", "https://")):
         raw = "https://" + raw
     parsed = urllib.parse.urlparse(raw)
