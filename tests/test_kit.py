@@ -111,10 +111,26 @@ class TestReportExport(unittest.TestCase):
         self.assertEqual(summary["total_runs"], 15)
         self.assertAlmostEqual(summary["mention_rate_pct"], 33.3, places=1)
 
-        md = export_report.render_markdown_report(audit, benchmark)
-        html_doc = export_report.render_html_report(audit, benchmark)
+        md = export_report.render_markdown_report(
+            audit,
+            benchmark,
+            contact_name="Haokun LI",
+            contact_email="geo@example.com",
+            booking_url="https://cal.example.com/geo-audit",
+        )
+        html_doc = export_report.render_html_report(
+            audit,
+            benchmark,
+            contact_name="Haokun LI",
+            contact_email="geo@example.com",
+            booking_url="https://cal.example.com/geo-audit",
+        )
         self.assertIn("AI Search Visibility & GEO Health Check", md)
+        self.assertIn("15-Minute GEO Remediation Walkthrough", md)
         self.assertIn("<!DOCTYPE html>", html_doc)
+        self.assertIn("margin: 0;", html_doc)
+        self.assertIn('class="eyebrow"', html_doc)
+        self.assertIn('class="cta-box"', html_doc)
         self.assertIn("OAI-SearchBot", html_doc)
 
 

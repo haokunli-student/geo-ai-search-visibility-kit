@@ -97,7 +97,13 @@ def build_priority_actions(audit: Dict[str, Any], bench_summary: Dict[str, Any])
     return actions
 
 
-def render_markdown_report(audit: Dict[str, Any], benchmark: Dict[str, Any]) -> str:
+def render_markdown_report(
+    audit: Dict[str, Any],
+    benchmark: Dict[str, Any],
+    contact_name: str = "GEO Advisory Team",
+    contact_email: str = "hello@example.com",
+    booking_url: str = "",
+) -> str:
     summary = summarize_benchmark(benchmark)
     actions = build_priority_actions(audit, summary)
     brand = benchmark.get("brand_name") or audit.get("domain", "Target Brand")
@@ -156,11 +162,29 @@ def render_markdown_report(audit: Dict[str, Any], benchmark: Dict[str, Any]) -> 
     for idx, act in enumerate(actions, start=1):
         lines.append(f"{idx}. {act}")
 
+    lines.extend(
+        [
+            "",
+            "---",
+            "",
+            "## Next Step: 15-Minute GEO Remediation Walkthrough",
+            f"Prepared by **{contact_name}** (`{contact_email}`).",
+        ]
+    )
+    if booking_url:
+        lines.append(f"Book a walkthrough: {booking_url}")
+
     lines.append("")
     return "\n".join(lines)
 
 
-def render_html_report(audit: Dict[str, Any], benchmark: Dict[str, Any]) -> str:
+def render_html_report(
+    audit: Dict[str, Any],
+    benchmark: Dict[str, Any],
+    contact_name: str = "GEO Advisory Team",
+    contact_email: str = "hello@example.com",
+    booking_url: str = "",
+) -> str:
     summary = summarize_benchmark(benchmark)
     actions = build_priority_actions(audit, summary)
     brand = html.escape(str(benchmark.get("brand_name") or audit.get("domain", "Target Brand")))
@@ -168,6 +192,9 @@ def render_html_report(audit: Dict[str, Any], benchmark: Dict[str, Any]) -> str:
     audit_date = html.escape(str(audit.get("audited_at_utc", "")))
     bench_date = html.escape(str(benchmark.get("benchmark_date", "N/A")))
     region = html.escape(str(benchmark.get("region", "N/A")))
+    safe_contact_name = html.escape(contact_name)
+    safe_contact_email = html.escape(contact_email)
+    safe_booking_url = html.escape(booking_url)
 
     finding_items = "".join(
         f"<li>{html.escape(str(f))}</li>"
@@ -198,6 +225,12 @@ def render_html_report(audit: Dict[str, Any], benchmark: Dict[str, Any]) -> str:
         for e in benchmark.get("entries", [])
     )
 
+    booking_html = (
+        f" &nbsp;|&nbsp; <a href='{safe_booking_url}'>{safe_booking_url}</a>"
+        if safe_booking_url
+        else ""
+    )
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -212,22 +245,51 @@ def render_html_report(audit: Dict[str, Any], benchmark: Dict[str, Any]) -> str:
       --bg: #ffffff;
       --panel: #f9fafb;
       --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
       --ok: #15803d;
       --bad: #b91c1c;
     }}
     * {{ box-sizing: border-box; }}
+    @page {{
+      size: A4;
+      margin: 0;
+    }}
     body {{
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: var(--ink);
       background: var(--bg);
       margin: 0 auto;
       max-width: 960px;
-      padding: 32px 24px 64px;
+      padding: 36px 28px 56px;
       line-height: 1.55;
     }}
-    h1 {{ font-size: 26px; margin: 0 0 6px; }}
-    h2 {{ font-size: 18px; margin: 28px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }}
-    .meta {{ color: var(--muted); font-size: 13px; margin-bottom: 20px; }}
+    .report-header {{
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }}
+    .eyebrow {{
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }}
+    h1 {{
+      font-size: 28px;
+      line-height: 1.2;
+      margin: 0 0 8px;
+      word-break: keep-all;
+    }}
+    h2 {{
+      font-size: 17px;
+      margin: 26px 0 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 5px;
+      break-after: avoid;
+    }}
+    .meta {{ color: var(--muted); font-size: 12.5px; }}
     .kpi-grid {{
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -240,38 +302,60 @@ def render_html_report(audit: Dict[str, Any], benchmark: Dict[str, Any]) -> str:
       border-radius: 8px;
       padding: 14px;
     }}
-    .kpi-label {{ font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }}
+    .kpi-label {{ font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }}
     .kpi-value {{ font-size: 24px; font-weight: 700; color: var(--accent); margin-top: 4px; }}
     .caveat {{
-      background: #eff6ff;
+      background: var(--accent-soft);
       border-left: 4px solid var(--accent);
       padding: 10px 14px;
-      font-size: 13px;
+      font-size: 12.5px;
       color: #1e3a8a;
       margin: 16px 0;
     }}
-    table {{ width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }}
-    th, td {{ border: 1px solid var(--border); padding: 8px 10px; text-align: left; }}
+    table {{ width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }}
+    th, td {{ border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }}
     th {{ background: var(--panel); font-weight: 600; }}
     .status-allowed {{ color: var(--ok); font-weight: 600; }}
     .status-blocked {{ color: var(--bad); font-weight: 600; }}
     .status-unknown {{ color: var(--muted); font-weight: 600; }}
-    ul, ol {{ padding-left: 20px; }}
+    ul, ol {{ padding-left: 20px; font-size: 13.5px; }}
     li {{ margin-bottom: 6px; }}
+    .cta-box {{
+      margin-top: 28px;
+      padding: 16px 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      break-inside: avoid;
+    }}
+    .cta-title {{ font-size: 15px; font-weight: 700; margin: 0 0 6px; color: var(--ink); }}
+    .cta-copy {{ font-size: 13px; color: var(--muted); margin: 0 0 8px; }}
+    .cta-contact {{ font-size: 13px; font-weight: 600; color: var(--ink); }}
+    .cta-contact a {{ color: var(--accent); text-decoration: none; }}
     @media print {{
-      body {{ padding: 0; max-width: none; }}
-      .kpi-grid {{ break-inside: avoid; }}
+      body {{
+        padding: 16mm 15mm;
+        max-width: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }}
+      .kpi-grid, .cta-box, .caveat {{ break-inside: avoid; }}
+      h2 {{ break-after: avoid; }}
       table {{ page-break-inside: auto; }}
       tr {{ page-break-inside: avoid; }}
     }}
   </style>
 </head>
 <body>
-  <h1>AI Search Visibility &amp; GEO Health Check — {brand}</h1>
-  <div class="meta">
-    Domain: <strong>{domain}</strong> &nbsp;|&nbsp;
-    Crawler Audit (UTC): {audit_date} &nbsp;|&nbsp;
-    Prompt Benchmark: {bench_date} ({region})
+  <div class="report-header">
+    <div class="eyebrow">AI Search Visibility &amp; GEO Health Check</div>
+    <h1>{brand}</h1>
+    <div class="meta">
+      Domain: <strong>{domain}</strong> &nbsp;|&nbsp;
+      Crawler Audit (UTC): {audit_date} &nbsp;|&nbsp;
+      Prompt Benchmark: {bench_date} ({region})
+    </div>
   </div>
 
   <div class="kpi-grid">
@@ -327,6 +411,18 @@ def render_html_report(audit: Dict[str, Any], benchmark: Dict[str, Any]) -> str:
 
   <h2>5. Priority 30-Day Remediation Plan</h2>
   <ol>{action_items}</ol>
+
+  <div class="cta-box">
+    <div class="cta-title">Next Step: 15-Minute GEO Remediation Walkthrough</div>
+    <p class="cta-copy">
+      Want a hands-on implementation plan to unblock AI discovery crawlers, deploy <code>/llms.txt</code> and JSON-LD Schema,
+      and track monthly Share-of-Answer gains across ChatGPT, Perplexity, and Google AI Overviews?
+    </p>
+    <div class="cta-contact">
+      Prepared by {safe_contact_name} &nbsp;|&nbsp;
+      <a href="mailto:{safe_contact_email}">{safe_contact_email}</a>{booking_html}
+    </div>
+  </div>
 </body>
 </html>
 """
@@ -338,13 +434,28 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--benchmark", required=True, type=Path, help="Path to prompt_benchmark.json")
     parser.add_argument("--out-md", type=Path, help="Optional output Markdown path")
     parser.add_argument("--out-html", type=Path, help="Optional output print-ready HTML path")
+    parser.add_argument("--contact-name", default="GEO Advisory Team", help="Sender or studio name shown in the CTA footer")
+    parser.add_argument("--contact-email", default="hello@example.com", help="Contact email shown in the CTA footer")
+    parser.add_argument("--booking-url", default="", help="Optional calendar or inquiry URL shown in the CTA footer")
     args = parser.parse_args(argv)
 
     audit = json.loads(args.audit.read_text(encoding="utf-8"))
     benchmark = json.loads(args.benchmark.read_text(encoding="utf-8"))
 
-    md = render_markdown_report(audit, benchmark)
-    html_doc = render_html_report(audit, benchmark)
+    md = render_markdown_report(
+        audit,
+        benchmark,
+        contact_name=args.contact_name,
+        contact_email=args.contact_email,
+        booking_url=args.booking_url,
+    )
+    html_doc = render_html_report(
+        audit,
+        benchmark,
+        contact_name=args.contact_name,
+        contact_email=args.contact_email,
+        booking_url=args.booking_url,
+    )
 
     if args.out_md:
         args.out_md.parent.mkdir(parents=True, exist_ok=True)
