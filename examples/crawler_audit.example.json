@@ -1,0 +1,48 @@
+{
+  "domain": "www.acme-example.com",
+  "base_url": "https://www.acme-example.com",
+  "audited_at_utc": "2026-12-31T08:00:00Z",
+  "readiness_score": 55,
+  "findings": [
+    "Critical AI/search discovery crawlers are blocked in robots.txt: OAI-SearchBot, PerplexityBot.",
+    "No valid /llms.txt file found; AI agents lack a curated map of canonical brand pages."
+  ],
+  "robots": {
+    "url": "https://www.acme-example.com/robots.txt",
+    "status": 200,
+    "ok": true,
+    "error": "",
+    "sitemaps_declared": [
+      "https://www.acme-example.com/sitemap.xml"
+    ]
+  },
+  "llms": {
+    "present": false,
+    "url": "https://www.acme-example.com/llms.txt",
+    "status": 404,
+    "has_h1_title": false,
+    "has_blockquote_summary": false,
+    "section_count": 0,
+    "link_count": 0,
+    "char_count": 0,
+    "llms_full_present": false
+  },
+  "sitemap": {
+    "present": true,
+    "url": "https://www.acme-example.com/sitemap.xml",
+    "status": 200,
+    "kind": "urlset",
+    "entry_count": 84,
+    "declared_in_robots": [
+      "https://www.acme-example.com/sitemap.xml"
+    ]
+  },
+  "bots": [
+    {"bot": "GPTBot", "vendor": "OpenAI", "role": "training_and_crawl", "allowed_root": false, "explicit_rule": true, "status": "BLOCKED"},
+    {"bot": "OAI-SearchBot", "vendor": "OpenAI", "role": "search_indexing", "allowed_root": false, "explicit_rule": true, "status": "BLOCKED"},
+    {"bot": "ChatGPT-User", "vendor": "OpenAI", "role": "live_citation", "allowed_root": true, "explicit_rule": false, "status": "ALLOWED"},
+    {"bot": "PerplexityBot", "vendor": "Perplexity", "role": "search_indexing", "allowed_root": false, "explicit_rule": true, "status": "BLOCKED"},
+    {"bot": "Googlebot", "vendor": "Google", "role": "search_indexing", "allowed_root": true, "explicit_rule": false, "status": "ALLOWED"},
+    {"bot": "Bingbot", "vendor": "Microsoft", "role": "search_indexing", "allowed_root": true, "explicit_rule": false, "status": "ALLOWED"}
+  ]
+}

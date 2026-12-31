@@ -1,0 +1,68 @@
+version: 1
+project: geo-ai-search-visibility-kit
+skills:
+  - id: ai-crawler-robots-audit
+    stage: technical_audit
+    local_entrypoint: scripts/audit_crawlers.py
+    inputs:
+      - domain_or_url
+    outputs:
+      - crawler_audit.json
+      - crawler_audit.md
+    qa_gate: Verify robots.txt status code and confirm whether blocks are explicit or wildcard-inherited.
+
+  - id: ai-search-visibility-check
+    stage: share_of_answer
+    local_entrypoint: examples/prompt_benchmark.example.json
+    inputs:
+      - commercial_intent_queries
+      - target_region
+      - engines: [ChatGPT Search, Perplexity, Google AI Overviews]
+    outputs:
+      - prompt_benchmark.json
+    qa_gate: Log date, region, and at least 3 runs per prompt; include non-determinism disclaimer.
+
+  - id: ai-schema-markup-generator
+    stage: remediation_assets
+    local_entrypoint: scripts/generate_assets.py
+    inputs:
+      - brand_profile.json
+    outputs:
+      - llms.txt
+      - schema_organization.json
+      - schema_website.json
+      - schema_faq.json
+      - schema_product.json
+      - schema_snippet.html
+    qa_gate: Validate JSON-LD with Google Rich Results / Schema.org validator before client deployment.
+
+  - id: ai-seo
+    stage: optimization_playbook
+    local_entrypoint: docs/monetization-and-scope.md
+    inputs:
+      - crawler_audit.json
+      - prompt_benchmark.json
+    outputs:
+      - remediation_backlog
+    qa_gate: Prioritize entity clarity, factual comparison pages, and third-party citations over keyword stuffing.
+
+  - id: ai-seo-report
+    stage: client_deliverable
+    local_entrypoint: scripts/export_report.py
+    inputs:
+      - crawler_audit.json
+      - prompt_benchmark.json
+    outputs:
+      - client_report.md
+      - client_report.html
+    qa_gate: Review generated HTML in browser Print Preview and verify no broken tables before exporting PDF.
+
+  - id: boring-marketing-ai-search
+    stage: distribution_and_outreach
+    local_entrypoint: docs/outreach-and-compliance-sop.md
+    inputs:
+      - client_report_pdf
+      - icp_prospect_list
+    outputs:
+      - human_approved_outreach_drafts
+    qa_gate: Mandatory human approval before sending; check suppression/opt-out log and EU/GDPR transparency rules.

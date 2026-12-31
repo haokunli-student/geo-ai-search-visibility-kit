@@ -1,0 +1,36 @@
+# Copy this file to .github/workflows/ci.yml to enable GitHub Actions CI.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Smoke-test asset generation and report export
+        run: |
+          python scripts/generate_assets.py --config examples/brand_profile.example.json --out-dir /tmp/geo_assets
+          python scripts/export_report.py --audit examples/crawler_audit.example.json --benchmark examples/prompt_benchmark.example.json --out-md /tmp/geo_report.md --out-html /tmp/geo_report.html
+          test -s /tmp/geo_assets/llms.txt
+          test -s /tmp/geo_assets/schema_snippet.html
+          test -s /tmp/geo_report.md
+          test -s /tmp/geo_report.html

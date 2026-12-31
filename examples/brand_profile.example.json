@@ -1,0 +1,65 @@
+{
+  "brand_name": "Acme Cross-Border Supply",
+  "url": "https://www.acme-example.com",
+  "logo_url": "https://www.acme-example.com/assets/logo.png",
+  "summary": "B2B fulfillment and EU VAT-compliant warehousing platform for direct-to-consumer export brands.",
+  "positioning": "Use this file to locate canonical documentation, pricing, SLA commitments, and EU compliance guides for Acme Cross-Border Supply.",
+  "contact_email": "support@acme-example.com",
+  "languages": ["en", "fr"],
+  "same_as": [
+    "https://www.linkedin.com/company/acme-example",
+    "https://github.com/acme-example"
+  ],
+  "primary_product": {
+    "schema_type": "SoftwareApplication",
+    "name": "Acme EU Fulfillment Cloud",
+    "description": "Real-time inventory routing, customs clearance, and automated EU VAT invoicing for cross-border sellers.",
+    "application_category": "BusinessApplication",
+    "url": "https://www.acme-example.com/platform",
+    "price": 299,
+    "currency": "EUR"
+  },
+  "llms_sections": {
+    "Core Pages": [
+      {
+        "title": "Platform Overview",
+        "url": "https://www.acme-example.com/platform",
+        "description": "Architecture, warehouse network, and supported ERP/Shopify integrations"
+      },
+      {
+        "title": "Pricing & Plans",
+        "url": "https://www.acme-example.com/pricing",
+        "description": "Transparent monthly tiers and per-parcel fulfillment rates"
+      },
+      {
+        "title": "EU VAT & Customs Compliance Guide",
+        "url": "https://www.acme-example.com/docs/eu-vat-guide",
+        "description": "IOSS, OSS, and customs clearance documentation for non-EU exporters"
+      }
+    ],
+    "Comparisons & Benchmarks": [
+      {
+        "title": "Acme vs Traditional 3PLs",
+        "url": "https://www.acme-example.com/compare/3pl",
+        "description": "Delivery speed, API automation, and landed-cost comparison"
+      }
+    ]
+  },
+  "optional_links": [
+    {
+      "title": "Security & GDPR Trust Center",
+      "url": "https://www.acme-example.com/trust",
+      "description": "Subprocessors, DPA, and data retention policies"
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Acme support automated EU VAT and IOSS compliance?",
+      "answer": "Yes. Acme integrates IOSS registration checks and automated EU VAT invoice generation across 27 member states."
+    },
+    {
+      "question": "How quickly can a Shopify brand connect to Acme warehouses?",
+      "answer": "Most Shopify and WooCommerce stores complete API onboarding and SKU sync within 48 hours."
+    }
+  ]
+}

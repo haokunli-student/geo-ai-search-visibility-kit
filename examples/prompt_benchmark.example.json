@@ -1,0 +1,53 @@
+{
+  "brand_name": "Acme Cross-Border Supply",
+  "benchmark_date": "2026-12-31",
+  "region": "EU (FR / EN)",
+  "notes": "Each query executed 3 times in clean incognito/API sessions to account for LLM variance.",
+  "entries": [
+    {
+      "query": "Best EU fulfillment 3PL with automated IOSS and VAT compliance for Shopify brands",
+      "engine": "ChatGPT Search",
+      "runs": 3,
+      "mentioned_count": 1,
+      "rank1_count": 0,
+      "cited_count": 0,
+      "competitors_mentioned": ["ShipBob", "Byrd", "Hive"]
+    },
+    {
+      "query": "Best EU fulfillment 3PL with automated IOSS and VAT compliance for Shopify brands",
+      "engine": "Perplexity",
+      "runs": 3,
+      "mentioned_count": 0,
+      "rank1_count": 0,
+      "cited_count": 0,
+      "competitors_mentioned": ["Byrd", "Hive", "Bigblue"]
+    },
+    {
+      "query": "Best EU fulfillment 3PL with automated IOSS and VAT compliance for Shopify brands",
+      "engine": "Google AI Overviews",
+      "runs": 3,
+      "mentioned_count": 2,
+      "rank1_count": 1,
+      "cited_count": 1,
+      "competitors_mentioned": ["ShipBob", "Bigblue"]
+    },
+    {
+      "query": "Fastest 48-hour Shopify warehouse onboarding in France and Germany",
+      "engine": "ChatGPT Search",
+      "runs": 3,
+      "mentioned_count": 1,
+      "rank1_count": 0,
+      "cited_count": 1,
+      "competitors_mentioned": ["Bigblue", "Hive"]
+    },
+    {
+      "query": "Fastest 48-hour Shopify warehouse onboarding in France and Germany",
+      "engine": "Perplexity",
+      "runs": 3,
+      "mentioned_count": 1,
+      "rank1_count": 0,
+      "cited_count": 0,
+      "competitors_mentioned": ["Bigblue", "Byrd"]
+    }
+  ]
+}
