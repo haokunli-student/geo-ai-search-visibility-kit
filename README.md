@@ -62,3 +62,6 @@ geo-ai-search-visibility-kit/
 - **Non-determinism disclosure**: LLM answers vary by date, location, personalization, and model version. Always log run dates, regions, and sample counts (`runs >= 3` per prompt recommended) before presenting Share-of-Answer numbers to clients.
 - **No unauthorized scraping**: `audit_crawlers.py` and `batch_audit.py` only fetch standard public discovery files (`robots.txt`, `llms.txt`, `sitemap.xml`) with an identifiable User-Agent and conservative timeouts.
 - **B2B Outreach Guardrails**: Keep human approval in the loop before sending any audit PDF, maintain an explicit opt-out/suppression log, and include clear AI-assistance disclosures where required.
+
+## License
+Released under the [MIT License](LICENSE) — Copyright (c) 2026 Haokun LI.
