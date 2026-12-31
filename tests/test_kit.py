@@ -1,3 +1,4 @@
+import csv
 import json
 import sys
 import tempfile
@@ -8,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import audit_crawlers  # noqa: E402
+import batch_audit  # noqa: E402
 import export_report  # noqa: E402
 import generate_assets  # noqa: E402
 
@@ -82,6 +84,66 @@ Sitemap: https://example.com/sitemap.xml
         )
         llms_eval = audit_crawlers.evaluate_llms_txt(html_404)
         self.assertFalse(llms_eval.present)
+
+
+class TestBatchAudit(unittest.TestCase):
+    def test_csv_batch_ranking_and_hook_generation(self) -> None:
+        prospects, cols = batch_audit.load_prospects(ROOT / "examples" / "prospects.example.csv")
+        self.assertEqual(len(prospects), 3)
+        self.assertIn("email", cols)
+
+        def fake_auditor(target: str, _timeout: float):
+            if "acme" in target:
+                return {
+                    "domain": "www.acme-example.com",
+                    "readiness_score": 55,
+                    "robots": {"status": 200},
+                    "llms": {"present": False},
+                    "sitemap": {"present": True},
+                    "bots": [
+                        {"bot": "OAI-SearchBot", "status": "BLOCKED"},
+                        {"bot": "Googlebot", "status": "ALLOWED"},
+                    ],
+                }
+            if "nordic" in target:
+                return {
+                    "domain": "nordic-example.io",
+                    "readiness_score": 95,
+                    "robots": {"status": 200},
+                    "llms": {"present": True},
+                    "sitemap": {"present": True},
+                    "bots": [{"bot": "OAI-SearchBot", "status": "ALLOWED"}],
+                }
+            return {
+                "domain": "atelier-example.fr",
+                "readiness_score": 75,
+                "robots": {"status": 200},
+                "llms": {"present": False},
+                "sitemap": {"present": True},
+                "bots": [{"bot": "OAI-SearchBot", "status": "ALLOWED"}],
+            }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            out_csv = tmp_path / "leads.csv"
+            json_dir = tmp_path / "audits"
+            ranked = batch_audit.run_batch(
+                prospects,
+                workers=2,
+                out_json_dir=json_dir,
+                auditor_fn=fake_auditor,
+            )
+            batch_audit.write_results_csv(ranked, cols, out_csv)
+
+            self.assertEqual([r["outreach_priority"] for r in ranked], ["HIGH", "MEDIUM", "LOW"])
+            self.assertEqual(ranked[0]["audited_domain"], "www.acme-example.com")
+            self.assertIn("OAI-SearchBot", ranked[0]["hook_summary"])
+            self.assertTrue((json_dir / "www.acme-example.com.audit.json").exists())
+
+            with out_csv.open("r", encoding="utf-8", newline="") as handle:
+                rows = list(csv.DictReader(handle))
+            self.assertEqual(len(rows), 3)
+            self.assertEqual(rows[0]["email"], "claire@acme-example.com")
 
 
 class TestAssetGeneration(unittest.TestCase):
